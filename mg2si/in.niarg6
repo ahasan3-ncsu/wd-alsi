@@ -1,0 +1,52 @@
+#################################
+######    Initialization
+#################################
+
+log		log.niarg6
+units		metal
+boundary	p p p
+atom_style	atomic
+
+#################################
+######    Variables
+#################################
+
+variable	V equal vol
+variable	E equal pe
+variable	Pr equal press
+variable	T equal temp
+variable	Lx equal lx
+variable	Ly equal ly
+variable	Lz equal lz
+
+#################################
+######    Geometry
+#################################
+
+region		jar block 0 6.38 0 6.38 0 6.38
+create_box	5 jar
+
+lattice		fcc 6.37
+create_atoms	2 region jar
+
+lattice		sc 3.183 origin 0.5 0.5 0.5
+create_atoms	3 region jar
+
+pair_style	meam
+pair_coeff	* * /home/atom/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/atom/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+group		al type 1
+variable	c1 equal count(al)
+
+#################################
+######    Minimize
+#################################
+
+dump		1 all atom 10 dump.niarg6
+thermo_style	custom step temp pe press vol v_c1
+thermo		10
+
+minimize	1.0e-6 1.0e-6 100 1000
+
+print		"T E V Pr Lx Ly Lz c1" file relax.niarg6
+print		"$T $E $V ${Pr} ${Lx} ${Ly} ${Lz} ${c1}" append relax.niarg6
