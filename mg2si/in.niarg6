@@ -23,17 +23,37 @@ variable	Lz equal lz
 ######    Geometry
 #################################
 
-region		jar block 0 6.38 0 6.38 0 6.38
+# main simulation box
+region		jar block -25 25 -100 100 -25 25
 create_box	5 jar
-
-lattice		fcc 6.37
-create_atoms	2 region jar
-
-lattice		sc 3.183 origin 0.5 0.5 0.5
-create_atoms	3 region jar
 
 pair_style	meam
 pair_coeff	* * /home/atom/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/atom/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+# Al top half
+region		top block INF INF -0.1 100 INF INF units box
+lattice		fcc 4.05 orient x 3 1 0 orient y -1 3 0 orient z 0 0 1
+create_atoms	1 region top
+
+# Al bottom half
+region		bottom block INF INF -100 0.1 INF INF units box
+lattice		fcc 4.05 orient x -1 -3 0 orient y 3 -1 0 orient z 0 0 1
+create_atoms	1 region bottom
+
+# make space for Mg2Si
+region		mgsi block -10 10 -10 10 -10 10 units box
+delete_atoms	region mgsi compress yes
+
+# make Si atoms
+lattice		fcc 6.37
+create_atoms	2 region mgsi
+
+# make Mg atoms
+lattice		sc 3.183 origin 0.5 0.5 0.5
+create_atoms	3 region mgsi
+
+# delete overlapping atoms
+delete_atoms	overlap 2.7 all all
 
 group		al type 1
 variable	c1 equal count(al)
