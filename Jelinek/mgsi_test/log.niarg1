@@ -1,0 +1,189 @@
+units		metal
+boundary	p p p
+atom_style	atomic
+
+#################################
+######    Variables
+#################################
+
+variable	V equal vol
+variable	E equal pe
+variable	Pr equal press
+variable	T equal temp
+variable	Lx equal lx
+variable	Ly equal ly
+variable	Lz equal lz
+
+variable	xHalf equal 25.60116748119117
+variable	yHalf equal 102.40466992476468
+variable	zHalf equal 16.1916
+variable	latCons equal 4.0479
+variable	P equal 3
+variable	Q equal 1
+variable	MoPart equal 0
+variable	seed equal 38201
+variable	Tmp equal 0
+
+#################################
+######    Geometry
+#################################
+
+region		jar block -${xHalf} ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -25.6011674811912 ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -25.6011674811912 25.6011674811912 -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -25.6011674811912 25.6011674811912 -102.404669924765 ${yHalf} -${zHalf} ${zHalf}
+region		jar block -25.6011674811912 25.6011674811912 -102.404669924765 102.404669924765 -${zHalf} ${zHalf}
+region		jar block -25.6011674811912 25.6011674811912 -102.404669924765 102.404669924765 -16.1916 ${zHalf}
+region		jar block -25.6011674811912 25.6011674811912 -102.404669924765 102.404669924765 -16.1916 16.1916
+create_box	5 jar
+Created orthogonal box = (-25.601167 -102.40467 -16.191600) to (25.601167 102.40467 16.191600)
+  1 by 1 by 1 MPI processor grid
+region		top block INF INF -0.1 ${yHalf} INF INF
+region		top block INF INF -0.1 102.404669924765 INF INF
+lattice		fcc ${latCons} orient x $P $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x $P $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x 3 $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x 3 1 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x 3 1 0 orient y -1 $P 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x 3 1 0 orient y -1 3 0 orient z 0 0 1
+Lattice spacing in x,y,z = 5.1202335 5.1202335 4.0479000
+create_atoms	1 region top
+Created 10240 atoms
+  create_atoms CPU = 0.002 seconds
+region		bottom block INF INF -${yHalf} 0.1 INF INF
+region		bottom block INF INF -102.404669924765 0.1 INF INF
+lattice		fcc ${latCons} orient x -$Q -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x -$Q -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x -1 -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x -1 -3 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x -1 -3 0 orient y 3 -$Q 0 orient z 0 0 1
+lattice		fcc 4.0479 orient x -1 -3 0 orient y 3 -1 0 orient z 0 0 1
+Lattice spacing in x,y,z = 5.1202335 5.1202335 4.0479000
+create_atoms	1 region bottom
+Created 10304 atoms
+  create_atoms CPU = 0.002 seconds
+
+pair_style	meam
+pair_coeff	* * /home/afro/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/afro/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+group		up region top
+10304 atoms in group up
+group		down region bottom
+10368 atoms in group down
+delete_atoms	overlap 2.7 up down compress yes
+System init for delete_atoms ...
+Neighbor list info ...
+  update every 1 steps, delay 10 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 15 59 10
+  3 neighbor lists, perpetual/occasional/extra = 2 1 0
+  (1) command delete_atoms, occasional, copy from (2)
+      attributes: full, newton on
+      pair build: copy
+      stencil: none
+      bin: none
+  (2) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (3) pair meam, perpetual, half/full from (2)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Deleted 320 atoms, new total = 20224
+
+region		del block -20 20 -3 3 -20 20 units box
+delete_atoms	region del
+Deleted 360 atoms, new total = 19864
+create_atoms	3 region del
+Created 456 atoms
+  create_atoms CPU = 0.000 seconds
+
+group		al type 1
+19864 atoms in group al
+variable	c1 equal count(al)
+
+#################################
+######    Minimize
+#################################
+
+dump		1 all atom 10 dump.niarg1
+thermo_style	custom step temp pe press vol v_c1
+thermo		10
+
+minimize	1.0e-6 1.0e-6 100 1000
+WARNING: Using 'neigh_modify every 1 delay 0 check yes' setting during minimization (src/min.cpp:188)
+Neighbor list info ...
+  update every 1 steps, delay 0 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 15 59 10
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) pair meam, perpetual, half/full from (1)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 62.24 | 62.24 | 62.24 Mbytes
+Step Temp PotEng Press Volume v_c1 
+       0            0   -65938.115    13551.298    339593.44        19864 
+      10            0   -66865.918    7630.3423    339593.44        19864 
+      20            0   -66993.008    6290.7796    339593.44        19864 
+      30            0   -67023.544    6213.1201    339593.44        19864 
+      40            0   -67046.834    6385.3185    339593.44        19864 
+      50            0   -67059.791    6425.4553    339593.44        19864 
+      60            0   -67065.739    6356.9654    339593.44        19864 
+      70            0    -67073.34    6328.1555    339593.44        19864 
+      77            0   -67075.137    6314.8234    339593.44        19864 
+Loop time of 34.9954 on 1 procs for 77 steps with 20320 atoms
+
+99.9% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+       -65938.11525415  -67075.0962447663  -67075.1371485976
+  Force two-norm initial, final = 659.89455 7.9366035
+  Force max component initial, final = 70.992905 1.5130853
+  Final line search alpha, max atom move = 0.19301345 0.29204582
+  Iterations, force evaluations = 77 128
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 34.747     | 34.747     | 34.747     |   0.0 | 99.29
+Neigh   | 0.096893   | 0.096893   | 0.096893   |   0.0 |  0.28
+Comm    | 0.014439   | 0.014439   | 0.014439   |   0.0 |  0.04
+Output  | 0.075227   | 0.075227   | 0.075227   |   0.0 |  0.21
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.06138    |            |       |  0.18
+
+Nlocal:        20320.0 ave       20320 max       20320 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:        19179.0 ave       19179 max       19179 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:        810520.0 ave      810520 max      810520 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+FullNghs:  1.62104e+06 ave 1.62104e+06 max 1.62104e+06 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 1621040
+Ave neighs/atom = 79.775591
+Neighbor list builds = 2
+Dangerous builds = 0
+
+print		"T E V Pr Lx Ly Lz c1" file relax.niarg1
+T E V Pr Lx Ly Lz c1
+print		"$T $E $V ${Pr} ${Lx} ${Ly} ${Lz} ${c1}" append relax.niarg1
+0 -67075.1371485976 339593.435249865 6314.82342312747 51.2023349623824 204.80933984953 32.3832 19864
+Total wall time: 0:00:35
