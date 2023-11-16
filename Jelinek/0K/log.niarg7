@@ -1,0 +1,128 @@
+units		metal
+boundary	p p p
+atom_style	atomic
+
+#################################
+######    Variables
+#################################
+
+variable	V equal vol
+variable	E equal pe
+variable	Pr equal press
+variable	T equal temp
+variable	Lx equal lx
+variable	Ly equal ly
+variable	Lz equal lz
+
+variable	xHalf equal 32.58
+variable	yHalf equal 108.6
+variable	zHalf equal 21.72
+variable	latCons equal 5.43
+variable	P equal 3
+variable	Q equal 1
+variable	MoPart equal 0
+variable	seed equal 26384
+variable	Tmp equal 200
+
+#################################
+######    Geometry
+#################################
+
+region		jar block -${xHalf} ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -32.58 ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -32.58 32.58 -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -32.58 32.58 -108.6 ${yHalf} -${zHalf} ${zHalf}
+region		jar block -32.58 32.58 -108.6 108.6 -${zHalf} ${zHalf}
+region		jar block -32.58 32.58 -108.6 108.6 -21.72 ${zHalf}
+region		jar block -32.58 32.58 -108.6 108.6 -21.72 21.72
+lattice		diamond ${latCons}
+lattice		diamond 5.43
+Lattice spacing in x,y,z = 5.43 5.43 5.43
+create_box	5 jar
+Created orthogonal box = (-32.58 -108.6 -21.72) to (32.58 108.6 21.72)
+  1 by 1 by 1 MPI processor grid
+create_atoms	2 region jar
+Created 30720 atoms
+  using lattice units in orthogonal box = (-32.58 -108.6 -21.72) to (32.58 108.6 21.72)
+  create_atoms CPU = 0.004 seconds
+
+pair_style	meam
+pair_coeff	* * /home/atom/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/atom/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+group		si type 2
+30720 atoms in group si
+variable	c2 equal count(si)
+
+#################################
+######    Minimize
+#################################
+
+dump		1 all atom 10 dump.niarg7
+thermo_style	custom step temp pe press vol v_c2
+thermo		10
+
+minimize	1.0e-6 1.0e-6 100 1000
+WARNING: Using 'neigh_modify every 1 delay 0 check yes' setting during minimization (src/min.cpp:187)
+Neighbor list info ...
+  update every 1 steps, delay 0 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 19 63 13
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) pair meam, perpetual, half/full from (1)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 80.84 | 80.84 | 80.84 Mbytes
+Step Temp PotEng Press Volume v_c2 
+       0            0   -142233.54    539.94419    614795.55        30720 
+       1            0   -142233.54    539.94419    614795.55        30720 
+Loop time of 0.400377 on 1 procs for 1 steps with 30720 atoms
+
+99.7% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+     -142233.542804011  -142233.542804011  -142233.542804011
+  Force two-norm initial, final = 1.7680304e-11 1.7680919e-11
+  Force max component initial, final = 2.6723068e-13 2.6723068e-13
+  Final line search alpha, max atom move = 1 2.6723068e-13
+  Iterations, force evaluations = 1 2
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.38316    | 0.38316    | 0.38316    |   0.0 | 95.70
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.00090092 | 0.00090092 | 0.00090092 |   0.0 |  0.23
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.01632    |            |       |  4.08
+
+Nlocal:          30720 ave       30720 max       30720 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:          23543 ave       23543 max       23543 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:     1.0752e+06 ave  1.0752e+06 max  1.0752e+06 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+FullNghs:   2.1504e+06 ave  2.1504e+06 max  2.1504e+06 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 2150400
+Ave neighs/atom = 70
+Neighbor list builds = 0
+Dangerous builds = 0
+
+print		"T E V Pr Lx Ly Lz c2" file relax.niarg7
+T E V Pr Lx Ly Lz c2
+print		"$T $E $V ${Pr} ${Lx} ${Ly} ${Lz} ${c2}" append relax.niarg7
+0 -142233.542804011 614795.54688 539.944187474902 65.16 217.2 43.44 30720
+Total wall time: 0:00:00
