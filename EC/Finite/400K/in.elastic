@@ -54,7 +54,14 @@ include init.mod
 
 variable thermostat equal 1
 include potential.mod
-run ${nequil}
+######################
+unfix 4
+unfix 5
+fix 19 all npt temp ${temp} ${temp} 0.1 aniso 0 0 0.1
+######################
+#run ${nequil}
+run 20000
+unfix 19
 
 if "${adiabatic} == 1" &
 then "variable thermostat equal 0" &

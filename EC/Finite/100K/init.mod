@@ -4,7 +4,7 @@
 
 # Define the finite deformation size. Try several values of this
 # variable to verify that results do not depend on it.
-variable up equal 2.0e-2
+variable up equal 1.0e-6
  
 # metal units, elastic constants in GPa
 units		metal
@@ -40,10 +40,10 @@ region		box prism 0 3.0 0 3.0 0 3.0 0.0 0.0 0.0
 create_box	5 box
 create_atoms	1 box
 mass 1 ${mass1}
-mass 2 1e-20
-mass 3 1e-20
-mass 4 1e-20
-mass 5 1e-20
+mass 2 28.09
+mass 3 24.31
+mass 4 63.55
+mass 5 55.85
 velocity	all create ${temp} 87287
 
 

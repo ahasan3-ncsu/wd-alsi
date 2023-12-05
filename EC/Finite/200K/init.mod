@@ -4,7 +4,7 @@
 
 # Define the finite deformation size. Try several values of this
 # variable to verify that results do not depend on it.
-variable up equal 2.0e-2
+variable up equal 1.0e-6
  
 # metal units, elastic constants in GPa
 units		metal
@@ -25,7 +25,7 @@ variable timestep equal 0.001             # timestep
 variable mass1 equal 26.98                # mass
 variable adiabatic equal 0                # adiabatic (1) or isothermal (2)
 variable tdamp equal 0.01                 # time constant for thermostat
-variable seed equal 123457                # seed for thermostat
+variable seed equal 417325                # seed for thermostat
 
 # generate the box and atom positions using a diamond lattice
 #---- variable a equal 5.431
@@ -40,10 +40,10 @@ region		box prism 0 3.0 0 3.0 0 3.0 0.0 0.0 0.0
 create_box	5 box
 create_atoms	1 box
 mass 1 ${mass1}
-mass 2 1e-20
-mass 3 1e-20
-mass 4 1e-20
-mass 5 1e-20
+mass 2 28.09
+mass 3 24.31
+mass 4 63.55
+mass 5 55.85
 velocity	all create ${temp} 87287
 
 
