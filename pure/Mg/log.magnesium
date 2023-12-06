@@ -1,0 +1,210 @@
+units		metal
+boundary	p p p
+atom_style	atomic
+
+#################################
+######    Variables
+#################################
+
+variable	V equal vol
+variable	E equal pe
+variable	Pr equal press
+variable	T equal temp
+variable	Lx equal lx
+variable	Ly equal ly
+variable	Lz equal lz
+
+variable	xHalf equal 1
+variable	yHalf equal 1
+variable	zHalf equal 1
+variable	latCons equal 3.194
+variable	P equal 3
+variable	Q equal 1
+variable	seed equal 26384
+variable	Tmp equal 200
+
+#################################
+######    Geometry
+#################################
+
+lattice		hcp ${latCons}
+lattice		hcp 3.194
+Lattice spacing in x,y,z = 3.194 5.5321703 5.2157802
+region		jar block -${xHalf} ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf} units lattice
+region		jar block -1 ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf} units lattice
+region		jar block -1 1 -${yHalf} ${yHalf} -${zHalf} ${zHalf} units lattice
+region		jar block -1 1 -1 ${yHalf} -${zHalf} ${zHalf} units lattice
+region		jar block -1 1 -1 1 -${zHalf} ${zHalf} units lattice
+region		jar block -1 1 -1 1 -1 ${zHalf} units lattice
+region		jar block -1 1 -1 1 -1 1 units lattice
+create_box	5 jar
+Created orthogonal box = (-3.194 -5.5321703 -5.2157802) to (3.194 5.5321703 5.2157802)
+  1 by 2 by 2 MPI processor grid
+create_atoms	3 region jar
+Created 32 atoms
+  using lattice units in orthogonal box = (-3.194 -5.5321703 -5.2157802) to (3.194 5.5321703 5.2157802)
+  create_atoms CPU = 0.001 seconds
+
+pair_style	meam
+pair_coeff	* * /home/atom/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/atom/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+group		mg type 3
+32 atoms in group mg
+variable	c3 equal count(mg)
+
+#################################
+######    Relax npt
+#################################
+
+velocity	all create ${Tmp} ${seed}
+velocity	all create 200 ${seed}
+velocity	all create 200 26384
+
+fix		cp1 all npt temp ${Tmp} ${Tmp} 0.1 iso 0 0 0.1
+fix		cp1 all npt temp 200 ${Tmp} 0.1 iso 0 0 0.1
+fix		cp1 all npt temp 200 200 0.1 iso 0 0 0.1
+fix		av1 all ave/time 1 100 500 v_T v_E v_V v_Pr 			v_Lx v_Ly v_Lz v_c3 file relax.magnesium
+
+dump		1 all atom 500 dump.magnesium
+
+thermo_style	custom step temp pe press vol v_c3
+thermo		100
+run		1000
+Neighbor list info ...
+  update every 1 steps, delay 10 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 2 4 3
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) pair meam, perpetual, half/full from (1)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 9.534 | 9.534 | 9.534 Mbytes
+Step Temp PotEng Press Volume v_c3 
+       0          200   -48.319871    1161.2803    737.29233           32 
+     100    70.238284   -47.698403   -855.90146    747.10788           32 
+     200       127.09   -47.716314   -1258.4766    748.75151           32 
+     300    208.70503   -47.731194    4813.6061    736.68445           32 
+     400    237.72303   -47.585473   -5212.5187    760.58168           32 
+     500    146.16339   -47.171145    2246.9595     747.0024           32 
+     600    245.56071   -47.583816    1193.1321    746.53818           32 
+     700    170.21277   -47.472094   -2104.0991     753.7301           32 
+     800    230.82325    -47.77143    1580.7722    743.30032           32 
+     900    159.32375   -47.494624   -758.12253    750.56441           32 
+    1000    148.40327    -47.21022   -1152.5638     754.9412           32 
+Loop time of 0.605551 on 4 procs for 1000 steps with 32 atoms
+
+Performance: 142.680 ns/day, 0.168 hours/ns, 1651.387 timesteps/s
+25.4% CPU use with 4 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.32279    | 0.3236     | 0.32472    |   0.1 | 53.44
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.14974    | 0.15108    | 0.15158    |   0.2 | 24.95
+Output  | 0.0017353  | 0.0017829  | 0.001802   |   0.1 |  0.29
+Modify  | 0.10706    | 0.10725    | 0.10754    |   0.1 | 17.71
+Other   |            | 0.02184    |            |       |  3.61
+
+Nlocal:              8 ave           8 max           8 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+Nghost:            311 ave         311 max         311 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+Neighs:            224 ave         224 max         224 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+FullNghs:          448 ave         448 max         448 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 1792
+Ave neighs/atom = 56
+Neighbor list builds = 0
+Dangerous builds = 0
+
+unfix		cp1
+
+#################################
+######    Relax nvt 1
+#################################
+
+variable	halfX equal f_av1[5]/2
+variable	halfY equal f_av1[6]/2
+variable	halfZ equal f_av1[7]/2
+
+change_box	all x final -${halfX} ${halfX} y final -${halfY} ${halfY} 			z final -${halfZ} ${halfZ} remap units box
+change_box	all x final -3.21028181848821 ${halfX} y final -${halfY} ${halfY} 			z final -${halfZ} ${halfZ} remap units box
+change_box	all x final -3.21028181848821 3.21028181848821 y final -${halfY} ${halfY} 			z final -${halfZ} ${halfZ} remap units box
+change_box	all x final -3.21028181848821 3.21028181848821 y final -5.56037121623617 ${halfY} 			z final -${halfZ} ${halfZ} remap units box
+change_box	all x final -3.21028181848821 3.21028181848821 y final -5.56037121623617 5.56037121623617 			z final -${halfZ} ${halfZ} remap units box
+change_box	all x final -3.21028181848821 3.21028181848821 y final -5.56037121623617 5.56037121623617 			z final -5.24236825722014 ${halfZ} remap units box
+change_box	all x final -3.21028181848821 3.21028181848821 y final -5.56037121623617 5.56037121623617 			z final -5.24236825722014 5.24236825722014 remap units box
+Changing box ...
+  orthogonal box = (-3.2102818 -5.5759646 -5.2570698) to (3.2102818 5.5759646 5.2570698)
+  orthogonal box = (-3.2102818 -5.5603712 -5.2570698) to (3.2102818 5.5603712 5.2570698)
+  orthogonal box = (-3.2102818 -5.5603712 -5.2423683) to (3.2102818 5.5603712 5.2423683)
+
+fix		cv1 all nvt temp ${Tmp} ${Tmp} 0.1
+fix		cv1 all nvt temp 200 ${Tmp} 0.1
+fix		cv1 all nvt temp 200 200 0.1
+
+run		2000
+Per MPI rank memory allocation (min/avg/max) = 9.534 | 9.534 | 9.535 Mbytes
+Step Temp PotEng Press Volume v_c3 
+    1000    148.40327   -47.212574    1670.9681    748.62523           32 
+    1100    217.54773    -47.54768    249.30185    748.62523           32 
+    1200    214.69483   -47.710223   -583.35307    748.62523           32 
+    1300    121.35791   -47.561513   -293.12224    748.62523           32 
+    1400    145.97448    -47.65618   -461.06327    748.62523           32 
+    1500    211.38723   -47.561701    130.55603    748.62523           32 
+    1600    242.71423   -47.556421    402.99141    748.62523           32 
+    1700    205.48476   -47.426692    1041.5086    748.62523           32 
+    1800    213.01997   -47.596598    137.94804    748.62523           32 
+    1900    144.06152   -47.513064   -19.394427    748.62523           32 
+    2000    217.77038   -47.753378   -673.33061    748.62523           32 
+    2100     225.0629   -47.461956    932.77707    748.62523           32 
+    2200    184.04906   -47.210962    2058.2702    748.62523           32 
+    2300    173.56009   -47.355391    882.65184    748.62523           32 
+    2400     235.6498   -47.709408   -289.29868    748.62523           32 
+    2500    152.71034   -47.464039    257.03053    748.62523           32 
+    2600    192.53054   -47.491217    561.95551    748.62523           32 
+    2700     195.0789   -47.141736    2205.5768    748.62523           32 
+    2800    255.38573   -47.398397    1521.0293    748.62523           32 
+    2900    184.06996   -47.405917     828.9366    748.62523           32 
+    3000    205.54848   -47.540307    357.36654    748.62523           32 
+Loop time of 1.14797 on 4 procs for 2000 steps with 32 atoms
+
+Performance: 150.526 ns/day, 0.159 hours/ns, 1742.199 timesteps/s
+23.4% CPU use with 4 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.67912    | 0.6873     | 0.69668    |   0.9 | 59.87
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.32458    | 0.33496    | 0.34519    |   1.3 | 29.18
+Output  | 0.0032318  | 0.0032827  | 0.0034153  |   0.1 |  0.29
+Modify  | 0.073831   | 0.080183   | 0.087715   |   1.9 |  6.98
+Other   |            | 0.04225    |            |       |  3.68
+
+Nlocal:              8 ave           9 max           7 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+Nghost:            311 ave         312 max         310 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+Neighs:         230.75 ave         247 max         214 min
+Histogram: 1 1 0 0 0 0 0 0 0 2
+FullNghs:        461.5 ave         520 max         402 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+
+Total # of neighbors = 1846
+Ave neighs/atom = 57.6875
+Neighbor list builds = 0
+Dangerous builds = 0
+Total wall time: 0:00:01
