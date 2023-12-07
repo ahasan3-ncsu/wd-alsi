@@ -19,9 +19,9 @@ variable	Lx equal lx
 variable	Ly equal ly
 variable	Lz equal lz
 
-variable	xHalf equal 1
-variable	yHalf equal 1
-variable	zHalf equal 1
+variable	xHalf equal 8
+variable	yHalf equal 8
+variable	zHalf equal 8
 variable	latCons equal 3.194
 variable	P equal 3
 variable	Q equal 1
@@ -38,7 +38,7 @@ create_box	5 jar
 create_atoms	3 region jar
 
 pair_style	meam
-pair_coeff	* * /home/atom/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/atom/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+pair_coeff	* * /home/ahasan3/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/ahasan3/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
 
 group		mg type 3
 variable	c3 equal count(mg)
@@ -49,29 +49,12 @@ variable	c3 equal count(mg)
 
 velocity	all create ${Tmp} ${seed}
 
-fix		cp1 all npt temp ${Tmp} ${Tmp} 0.1 iso 0 0 0.1
-fix		av1 all ave/time 1 100 500 v_T v_E v_V v_Pr &
+fix		cp1 all npt temp ${Tmp} ${Tmp} 0.1 aniso 0 0 0.1
+fix		av1 all ave/time 1 5000 5000 v_T v_E v_V v_Pr &
 			v_Lx v_Ly v_Lz v_c3 file relax.magnesium
 
-dump		1 all atom 500 dump.magnesium
+dump		1 all atom 1000 dump.magnesium
 
 thermo_style	custom step temp pe press vol v_c3
-thermo		100
-run		1000
-
-unfix		cp1
-
-#################################
-######    Relax nvt 1
-#################################
-
-variable	halfX equal f_av1[5]/2
-variable	halfY equal f_av1[6]/2
-variable	halfZ equal f_av1[7]/2
-
-change_box	all x final -${halfX} ${halfX} y final -${halfY} ${halfY} &
-			z final -${halfZ} ${halfZ} remap units box
-
-fix		cv1 all nvt temp ${Tmp} ${Tmp} 0.1
-
-run		2000
+thermo		500
+run		100000
