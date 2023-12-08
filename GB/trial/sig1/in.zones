@@ -1,0 +1,11 @@
+if "$(is_defined(group,17))" then "group 17 clear"
+if "$(is_defined(group,18))" then "group 18 clear"
+if "$(is_defined(group,19))" then "group 19 clear"
+
+set			region ${zone} type/subset 2 ${SiNum} ${seed}
+
+group		17 region ${zone}
+group		18 type 1
+group		19 intersect 17 18
+
+set			group 19 type/subset 3 ${MgNum} ${seed}
