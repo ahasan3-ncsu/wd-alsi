@@ -1,0 +1,508 @@
+units		metal
+boundary	p p p
+atom_style	atomic
+
+#################################
+######    Variables
+#################################
+
+variable	V equal vol
+variable	E equal pe
+variable	Pr equal press
+variable	T equal temp
+variable	Lx equal lx
+variable	Ly equal ly
+variable	Lz equal lz
+
+variable	xHalf equal 30.375
+variable	yHalf equal 81.0
+variable	zHalf equal 16.2
+variable	latCons equal 4.05
+variable	P equal 3
+variable	Q equal 4
+variable	SiNum equal 20
+variable	MgNum equal 0
+variable	seed equal 86193
+variable	Tmp equal 400
+
+#################################
+######    Geometry
+#################################
+
+region		jar block -${xHalf} ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -30.375 ${xHalf} -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -30.375 30.375 -${yHalf} ${yHalf} -${zHalf} ${zHalf}
+region		jar block -30.375 30.375 -81 ${yHalf} -${zHalf} ${zHalf}
+region		jar block -30.375 30.375 -81 81 -${zHalf} ${zHalf}
+region		jar block -30.375 30.375 -81 81 -16.2 ${zHalf}
+region		jar block -30.375 30.375 -81 81 -16.2 16.2
+create_box	5 jar
+Created orthogonal box = (-30.375000 -81.000000 -16.200000) to (30.375000 81.000000 16.200000)
+  4 by 8 by 2 MPI processor grid
+region		top block INF INF -0.1 ${yHalf} INF INF
+region		top block INF INF -0.1 81 INF INF
+lattice		fcc ${latCons} orient x $P $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.05 orient x $P $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.05 orient x 3 $Q 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.05 orient x 3 4 0 orient y -$Q $P 0 orient z 0 0 1
+lattice		fcc 4.05 orient x 3 4 0 orient y -4 $P 0 orient z 0 0 1
+lattice		fcc 4.05 orient x 3 4 0 orient y -4 3 0 orient z 0 0 1
+Lattice spacing in x,y,z = 5.6700000 5.6700000 4.0500000
+create_atoms	1 region top
+Created 9600 atoms
+  using lattice units in orthogonal box = (-30.375000 -81.000000 -16.200000) to (30.375000 81.000000 16.200000)
+  create_atoms CPU = 0.004 seconds
+region		bottom block INF INF -${yHalf} 0.1 INF INF
+region		bottom block INF INF -81 0.1 INF INF
+lattice		fcc ${latCons} orient x -$Q -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.05 orient x -$Q -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.05 orient x -4 -$P 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.05 orient x -4 -3 0 orient y $P -$Q 0 orient z 0 0 1
+lattice		fcc 4.05 orient x -4 -3 0 orient y 3 -$Q 0 orient z 0 0 1
+lattice		fcc 4.05 orient x -4 -3 0 orient y 3 -4 0 orient z 0 0 1
+Lattice spacing in x,y,z = 5.6700000 5.6700000 4.0500000
+create_atoms	1 region bottom
+Created 9696 atoms
+  using lattice units in orthogonal box = (-30.375000 -81.000000 -16.200000) to (30.375000 81.000000 16.200000)
+  create_atoms CPU = 0.001 seconds
+
+pair_style	meam
+pair_coeff	* * /home/ahasan3/builds/illumine/potentials/Jelinek_2012_meamf Al Si Mg Cu Fe /home/ahasan3/builds/illumine/potentials/Jelinek_2012_meam.alsimgcufe Al Si Mg Cu Fe
+
+group		up region top
+9696 atoms in group up
+group		down region bottom
+9792 atoms in group down
+delete_atoms	overlap 2.7 up down compress yes
+System init for delete_atoms ...
+Neighbor list info ...
+  update every 1 steps, delay 10 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 18 47 10
+  3 neighbor lists, perpetual/occasional/extra = 2 1 0
+  (1) command delete_atoms, occasional, copy from (2)
+      attributes: full, newton on
+      pair build: copy
+      stencil: none
+      bin: none
+  (2) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (3) pair meam, perpetual, half/full from (2)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Deleted 384 atoms, new total = 18912
+
+region		zone1 block EDGE EDGE $(ylo)    $(ylo+5) EDGE EDGE units box
+region		zone1 block EDGE EDGE -81    $(ylo+5) EDGE EDGE units box
+region		zone1 block EDGE EDGE -81    -76 EDGE EDGE units box
+region		zone2 block EDGE EDGE $(ylo+5)  -5       EDGE EDGE units box
+region		zone2 block EDGE EDGE -76  -5       EDGE EDGE units box
+region		zone3 block EDGE EDGE -5         0       EDGE EDGE units box
+region		zone4 block EDGE EDGE  0         5       EDGE EDGE units box
+region		zone5 block EDGE EDGE  5        $(yhi-5) EDGE EDGE units box
+region		zone5 block EDGE EDGE  5        76 EDGE EDGE units box
+region		zone6 block EDGE EDGE $(yhi-5)  $(yhi)   EDGE EDGE units box
+region		zone6 block EDGE EDGE 76  $(yhi)   EDGE EDGE units box
+region		zone6 block EDGE EDGE 76  81   EDGE EDGE units box
+
+variable	zone string "zone1"
+include		in.zones
+if "$(is_defined(group,17))" then "group 17 clear"
+if "$(is_defined(group,18))" then "group 18 clear"
+if "$(is_defined(group,19))" then "group 19 clear"
+
+set			region ${zone} type/subset 2 ${SiNum} ${seed}
+set			region zone1 type/subset 2 ${SiNum} ${seed}
+set			region zone1 type/subset 2 20 ${seed}
+set			region zone1 type/subset 2 20 86193
+Setting atom values ...
+  20 settings made for type/subset
+
+group		17 region ${zone}
+group		17 region zone1
+624 atoms in group 17
+group		18 type 1
+18892 atoms in group 18
+group		19 intersect 17 18
+604 atoms in group 19
+
+set			group 19 type/subset 3 ${MgNum} ${seed}
+set			group 19 type/subset 3 0 ${seed}
+set			group 19 type/subset 3 0 86193
+Setting atom values ...
+  0 settings made for type/subset
+
+variable	zone string "zone3"
+include		in.zones
+if "$(is_defined(group,17))" then "group 17 clear"
+group 17 clear
+if "$(is_defined(group,18))" then "group 18 clear"
+group 18 clear
+if "$(is_defined(group,19))" then "group 19 clear"
+group 19 clear
+
+set			region ${zone} type/subset 2 ${SiNum} ${seed}
+set			region zone3 type/subset 2 ${SiNum} ${seed}
+set			region zone3 type/subset 2 20 ${seed}
+set			region zone3 type/subset 2 20 86193
+Setting atom values ...
+  20 settings made for type/subset
+
+group		17 region ${zone}
+group		17 region zone3
+624 atoms in group 17
+group		18 type 1
+18872 atoms in group 18
+group		19 intersect 17 18
+604 atoms in group 19
+
+set			group 19 type/subset 3 ${MgNum} ${seed}
+set			group 19 type/subset 3 0 ${seed}
+set			group 19 type/subset 3 0 86193
+Setting atom values ...
+  0 settings made for type/subset
+
+variable	zone string "zone4"
+include		in.zones
+if "$(is_defined(group,17))" then "group 17 clear"
+group 17 clear
+if "$(is_defined(group,18))" then "group 18 clear"
+group 18 clear
+if "$(is_defined(group,19))" then "group 19 clear"
+group 19 clear
+
+set			region ${zone} type/subset 2 ${SiNum} ${seed}
+set			region zone4 type/subset 2 ${SiNum} ${seed}
+set			region zone4 type/subset 2 20 ${seed}
+set			region zone4 type/subset 2 20 86193
+Setting atom values ...
+  20 settings made for type/subset
+
+group		17 region ${zone}
+group		17 region zone4
+480 atoms in group 17
+group		18 type 1
+18852 atoms in group 18
+group		19 intersect 17 18
+459 atoms in group 19
+
+set			group 19 type/subset 3 ${MgNum} ${seed}
+set			group 19 type/subset 3 0 ${seed}
+set			group 19 type/subset 3 0 86193
+Setting atom values ...
+  0 settings made for type/subset
+
+variable	zone string "zone6"
+include		in.zones
+if "$(is_defined(group,17))" then "group 17 clear"
+group 17 clear
+if "$(is_defined(group,18))" then "group 18 clear"
+group 18 clear
+if "$(is_defined(group,19))" then "group 19 clear"
+group 19 clear
+
+set			region ${zone} type/subset 2 ${SiNum} ${seed}
+set			region zone6 type/subset 2 ${SiNum} ${seed}
+set			region zone6 type/subset 2 20 ${seed}
+set			region zone6 type/subset 2 20 86193
+Setting atom values ...
+  20 settings made for type/subset
+
+group		17 region ${zone}
+group		17 region zone6
+432 atoms in group 17
+group		18 type 1
+18832 atoms in group 18
+group		19 intersect 17 18
+412 atoms in group 19
+
+set			group 19 type/subset 3 ${MgNum} ${seed}
+set			group 19 type/subset 3 0 ${seed}
+set			group 19 type/subset 3 0 86193
+Setting atom values ...
+  0 settings made for type/subset
+
+group		al type 1
+18832 atoms in group al
+group		si type 2
+80 atoms in group si
+group		mg type 3
+0 atoms in group mg
+variable	c1 equal count(al)
+variable	c2 equal count(si)
+variable	c3 equal count(mg)
+
+#################################
+######    Relax npt
+#################################
+
+velocity	all create ${Tmp} ${seed}
+velocity	all create 400 ${seed}
+velocity	all create 400 86193
+
+fix		cp1 all npt temp ${Tmp} ${Tmp} 0.1 aniso 0 0 0.1
+fix		cp1 all npt temp 400 ${Tmp} 0.1 aniso 0 0 0.1
+fix		cp1 all npt temp 400 400 0.1 aniso 0 0 0.1
+fix		av1 all ave/time 1 5000 5000 v_T v_E v_V v_Pr 			v_Lx v_Ly v_Lz v_c1 v_c2 v_c3 file relax.20Si_gb_3
+
+dump		1 all atom 1000 dump.20Si_gb_3
+
+thermo_style	custom step temp pe press vol v_c1 v_c2 v_c3
+thermo		500
+run		100000
+Neighbor list info ...
+  update every 1 steps, delay 10 steps, check yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7
+  ghost atom cutoff = 7
+  binsize = 3.5, bins = 18 47 10
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair meam, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) pair meam, perpetual, half/full from (1)
+      attributes: half, newton on
+      pair build: halffull/newton
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 10.24 | 10.27 | 10.28 Mbytes
+Step Temp PotEng Press Volume v_c1 v_c2 v_c3 
+       0          400   -63079.709    950.19963     318864.6        18832           80            0 
+     500    338.99241   -62484.367   -42.388527    319221.45        18832           80            0 
+    1000    411.31093   -62403.561   -205.63519    319882.07        18832           80            0 
+    1500    409.17162   -62363.042    257.14178    320249.09        18832           80            0 
+    2000    382.47752   -62416.368    -198.1923    319788.98        18832           80            0 
+    2500    398.58432   -62450.243   -159.84257    319664.68        18832           80            0 
+    3000    407.37158     -62400.9     55.53131    319799.68        18832           80            0 
+    3500    408.02652   -62382.307   -195.14939    319944.33        18832           80            0 
+    4000      392.285     -62404.5   -243.76173    320104.08        18832           80            0 
+    4500    393.49319   -62440.987    336.04852    319452.25        18832           80            0 
+    5000    402.37787   -62417.115      433.752    319535.37        18832           80            0 
+    5500    410.82308   -62394.731    630.54024    319686.02        18832           80            0 
+    6000    398.30845   -62397.809    150.18074    319755.68        18832           80            0 
+    6500    392.46274    -62422.32   -663.58944    320062.13        18832           80            0 
+    7000    398.45493   -62430.001   -463.11699    319883.17        18832           80            0 
+    7500    404.95292   -62405.939    667.61663    319508.04        18832           80            0 
+    8000    404.70428   -62395.156    455.19514    319766.29        18832           80            0 
+    8500    396.21264   -62409.201   -213.92148    319839.92        18832           80            0 
+    9000    394.83622   -62424.076   -888.94976    320135.91        18832           80            0 
+    9500    402.21275   -62421.636   -59.948083    319774.86        18832           80            0 
+   10000    403.90435   -62402.971    246.09022    319704.63        18832           80            0 
+   10500    402.33881   -62404.386    698.21742    319619.18        18832           80            0 
+   11000    400.52477   -62419.459     221.8598     319638.3        18832           80            0 
+   11500    396.96524   -62413.984    174.54849    319710.25        18832           80            0 
+   12000    400.44176   -62412.871   -247.79944    319887.82        18832           80            0 
+   12500    403.91358    -62409.79   -365.78362    319944.18        18832           80            0 
+   13000     402.2916   -62403.313    51.378152    319912.89        18832           80            0 
+   13500    397.59728   -62411.829    170.73169    319667.21        18832           80            0 
+   14000    396.66173   -62409.362   -448.31186    319960.47        18832           80            0 
+   14500     401.7381   -62412.209   -771.98338    320089.61        18832           80            0 
+   15000    404.62115   -62407.546     206.0132    319732.79        18832           80            0 
+   15500    401.13119    -62408.94    391.54193    319704.61        18832           80            0 
+   16000    402.65984   -62424.698    -19.95261    319746.39        18832           80            0 
+   16500    398.06037   -62409.003    10.798734    319802.07        18832           80            0 
+   17000    401.09432    -62402.42   -553.84374    320124.29        18832           80            0 
+   17500    400.54937   -62410.413   -211.58334    319851.79        18832           80            0 
+   18000    399.04524   -62414.156    421.61709    319639.41        18832           80            0 
+   18500    398.28925   -62414.304    134.10955    319686.73        18832           80            0 
+   19000    400.84983   -62421.492   -272.02843    319862.29        18832           80            0 
+   19500    403.03945   -62412.883    46.181355    319817.05        18832           80            0 
+   20000    400.00276   -62405.558    309.10996    319672.12        18832           80            0 
+   20500    402.57231   -62419.074    146.03164    319722.18        18832           80            0 
+   21000    395.64201   -62415.235   -302.41303    319845.49        18832           80            0 
+   21500    397.58325   -62423.912   -105.12419    319763.57        18832           80            0 
+   22000    400.78818   -62411.186    216.93765    319716.89        18832           80            0 
+   22500    396.57076   -62412.333    70.477704    319722.25        18832           80            0 
+   23000    398.19684   -62416.574   -173.33882    319842.81        18832           80            0 
+   23500    399.01733   -62416.411   -1062.9607    320214.88        18832           80            0 
+   24000    404.52829   -62396.259   -57.136223    319873.36        18832           80            0 
+   24500    399.60736   -62415.304    615.46877    319532.49        18832           80            0 
+   25000    395.63322    -62406.93    227.17706    319681.01        18832           80            0 
+   25500    401.17107    -62406.27    34.739299    319809.37        18832           80            0 
+   26000    402.79788   -62404.857   -349.27501     320022.4        18832           80            0 
+   26500    398.31242       -62400   -425.56253    320010.44        18832           80            0 
+   27000    398.99257   -62409.411    161.83004    319759.86        18832           80            0 
+   27500     402.2779   -62422.403    890.17054    319346.33        18832           80            0 
+   28000    398.24752   -62412.429    258.80934    319655.03        18832           80            0 
+   28500    401.89831   -62404.743   -232.46729    319927.93        18832           80            0 
+   29000    404.74945   -62413.542    298.43031    319636.65        18832           80            0 
+   29500      396.866   -62417.856   0.16070197    319749.39        18832           80            0 
+   30000    399.71257   -62415.048   -16.070214    319748.31        18832           80            0 
+   30500    402.35042   -62416.452   -129.67483    319806.46        18832           80            0 
+   31000     401.5036    -62415.08    150.70991    319728.79        18832           80            0 
+   31500    396.89141   -62410.122   -84.681178     319772.7        18832           80            0 
+   32000    397.49897   -62422.935    -45.78986    319753.39        18832           80            0 
+   32500    399.60266   -62424.749    34.015811    319695.46        18832           80            0 
+   33000    400.40392    -62409.91    397.52357    319601.56        18832           80            0 
+   33500    398.87495   -62405.096    312.49628    319670.21        18832           80            0 
+   34000    398.31555   -62425.308   -228.05227    319797.47        18832           80            0 
+   34500     398.7733   -62419.369   -676.27798    320061.69        18832           80            0 
+   35000    401.82812   -62416.201   -131.87993    319819.63        18832           80            0 
+   35500    399.23947   -62420.334    597.78328    319474.93        18832           80            0 
+   36000     402.0716   -62422.004    81.027906    319712.07        18832           80            0 
+   36500    403.17829   -62401.018   -626.48301    320095.86        18832           80            0 
+   37000    397.09561   -62407.946    -2.816828     319835.8        18832           80            0 
+   37500        398.9   -62416.579   -2.7786325    319772.68        18832           80            0 
+   38000     401.4915    -62405.75    880.12328    319475.34        18832           80            0 
+   38500    403.48094   -62409.952    197.42061    319768.35        18832           80            0 
+   39000     402.7281   -62413.245   -169.46733    319857.75        18832           80            0 
+   39500    400.33963   -62420.228   -704.04592     320057.9        18832           80            0 
+   40000    395.66866   -62421.289   -5.8688125    319740.15        18832           80            0 
+   40500    397.98576    -62416.74    617.23657    319529.26        18832           80            0 
+   41000    401.96514   -62413.922     61.19465    319815.72        18832           80            0 
+   41500    397.42639   -62405.707   -25.123432    319823.46        18832           80            0 
+   42000    398.52023   -62422.734   -296.31883     319864.2        18832           80            0 
+   42500    397.11719   -62422.236   -323.85981    319907.79        18832           80            0 
+   43000    400.14199   -62419.806   -10.265683    319770.38        18832           80            0 
+   43500    399.37539   -62410.317   -205.98432    319904.83        18832           80            0 
+   44000    400.27522   -62421.921   -165.01117     319835.2        18832           80            0 
+   44500    400.24079   -62407.095   -64.640621    319842.39        18832           80            0 
+   45000    401.00759   -62402.979    279.33175    319749.46        18832           80            0 
+   45500    400.77362   -62416.439     429.8746    319620.12        18832           80            0 
+   46000    397.80323   -62418.144   -277.28696    319881.48        18832           80            0 
+   46500    397.69496    -62411.97   -1036.5845    320240.98        18832           80            0 
+   47000    401.28181   -62411.026   -100.09055     319846.3        18832           80            0 
+   47500    400.69223   -62405.952    243.46895    319721.32        18832           80            0 
+   48000    400.03446   -62413.312    351.33227    319643.54        18832           80            0 
+   48500    398.57679   -62418.365    134.85458    319718.36        18832           80            0 
+   49000    398.54172    -62417.58   -540.71981     319988.2        18832           80            0 
+   49500    399.99572   -62399.881   -327.10015    319988.14        18832           80            0 
+   50000    398.71798   -62399.237   -39.052014     319836.4        18832           80            0 
+   50500    402.02596    -62419.58    264.65621    319662.15        18832           80            0 
+   51000    400.77005   -62416.943    181.81184     319735.5        18832           80            0 
+   51500     396.9978   -62405.998    -646.7118    320091.83        18832           80            0 
+   52000     403.1336   -62413.245    -121.0146    319858.38        18832           80            0 
+   52500    399.89604    -62428.22    517.64272    319544.49        18832           80            0 
+   53000    396.97088   -62419.874     108.7243    319732.39        18832           80            0 
+   53500    399.43053   -62409.389   -589.75576    320066.86        18832           80            0 
+   54000    400.95694   -62410.728   -12.226002    319845.07        18832           80            0 
+   54500    398.35702   -62416.439    315.97276    319665.72        18832           80            0 
+   55000    397.46177    -62420.74    456.75582    319545.01        18832           80            0 
+   55500    397.56403   -62414.962   -363.37193     319962.8        18832           80            0 
+   56000    401.01432   -62413.791   -229.44364    319918.81        18832           80            0 
+   56500    400.68445    -62407.73    81.288911    319793.95        18832           80            0 
+   57000    401.82954   -62419.069      199.789    319728.44        18832           80            0 
+   57500    398.76796   -62407.271    540.21555    319617.09        18832           80            0 
+   58000    400.38557   -62401.979   -12.233041    319885.34        18832           80            0 
+   58500    403.76962   -62417.452   -466.31077    319992.63        18832           80            0 
+   59000    397.07115   -62409.815   -144.44268    319852.61        18832           80            0 
+   59500    401.43857   -62408.604    495.91994    319630.96        18832           80            0 
+   60000    401.76727   -62405.003    266.69207    319743.91        18832           80            0 
+   60500    398.66742   -62418.217   -911.62559    320197.26        18832           80            0 
+   61000    398.38147   -62422.329   -260.50836    319900.22        18832           80            0 
+   61500    402.89248    -62419.12    671.91028    319520.48        18832           80            0 
+   62000     396.8003   -62405.053   -52.049397    319837.37        18832           80            0 
+   62500    399.17528   -62415.773   -155.75746    319836.94        18832           80            0 
+   63000    399.27312   -62416.385   -248.35241    319901.23        18832           80            0 
+   63500    403.24979   -62411.673    -431.8143    320009.96        18832           80            0 
+   64000    401.66512   -62406.017   -174.58012    319926.47        18832           80            0 
+   64500    401.89815   -62411.791    251.98226     319726.8        18832           80            0 
+   65000    404.21037    -62423.68    733.70391    319471.61        18832           80            0 
+   65500    398.37465   -62419.899    -187.5779    319866.48        18832           80            0 
+   66000    396.58524   -62424.253   -93.817414    319769.19        18832           80            0 
+   66500    402.00657   -62421.088   -54.624672    319828.25        18832           80            0 
+   67000     400.3802    -62412.53    396.80108    319630.02        18832           80            0 
+   67500    400.70489   -62412.261   -237.07861    319897.57        18832           80            0 
+   68000    399.98276    -62412.79    131.43078    319751.57        18832           80            0 
+   68500    399.11658   -62414.963   -88.610183    319819.17        18832           80            0 
+   69000    401.62927   -62419.353    -653.3265    320044.27        18832           80            0 
+   69500    399.57859   -62410.055    645.46704    319569.08        18832           80            0 
+   70000    399.58883   -62424.114    763.20295    319420.41        18832           80            0 
+   70500    396.97099   -62423.117   -582.79673    319983.99        18832           80            0 
+   71000    400.24417   -62417.134   -241.59721    319876.47        18832           80            0 
+   71500    399.07981   -62407.112    41.677688    319827.18        18832           80            0 
+   72000    401.39823   -62422.958   -166.98204    319826.84        18832           80            0 
+   72500    395.97021   -62417.681   -258.45536    319851.13        18832           80            0 
+   73000    400.77448   -62417.465    146.75564    319734.94        18832           80            0 
+   73500    399.32711   -62413.878    527.53003    319584.43        18832           80            0 
+   74000    397.83839   -62421.335   -17.934472    319775.42        18832           80            0 
+   74500    398.22032   -62420.264    6.3301041    319777.35        18832           80            0 
+   75000    395.58988   -62410.074   -37.195818    319791.93        18832           80            0 
+   75500    400.58214   -62422.467    524.50674     319543.6        18832           80            0 
+   76000    399.02129   -62414.258     90.93089     319749.1        18832           80            0 
+   76500    397.37572   -62407.312   -850.56944    320179.27        18832           80            0 
+   77000    396.82087   -62405.566   -452.21261    320010.61        18832           80            0 
+   77500    398.01446    -62419.95    12.649755    319777.55        18832           80            0 
+   78000    399.62074   -62417.501   -397.94328    319949.78        18832           80            0 
+   78500    403.38638   -62420.808    62.347298    319756.39        18832           80            0 
+   79000    396.73816   -62417.532    908.59962    319394.63        18832           80            0 
+   79500    396.94253   -62408.236    266.85283    319696.07        18832           80            0 
+   80000    399.98859   -62409.453    167.85142    319753.16        18832           80            0 
+   80500    396.23896   -62408.308    35.057207    319769.58        18832           80            0 
+   81000    396.36844    -62416.04   -74.539765    319809.51        18832           80            0 
+   81500    399.84744   -62419.422    49.981149    319754.31        18832           80            0 
+   82000    398.79759   -62407.399    167.11602    319754.65        18832           80            0 
+   82500    403.17583   -62411.841    89.699625    319786.87        18832           80            0 
+   83000    401.15766   -62415.304   -79.963702    319857.87        18832           80            0 
+   83500    394.27997   -62409.672    522.85869    319570.91        18832           80            0 
+   84000    395.31578   -62421.614    403.84484    319587.99        18832           80            0 
+   84500    401.57171   -62411.071    126.30381    319759.27        18832           80            0 
+   85000      401.415   -62406.709    -239.2559    319936.24        18832           80            0 
+   85500    398.94263    -62413.27   -469.94813    319981.69        18832           80            0 
+   86000    402.32654   -62420.298    18.361405    319797.49        18832           80            0 
+   86500     401.6673   -62411.606   -152.55185    319871.29        18832           80            0 
+   87000    399.92559   -62401.638    690.83003    319558.63        18832           80            0 
+   87500     401.8406   -62412.635    141.40309    319755.58        18832           80            0 
+   88000    401.06895   -62418.052   -371.89918    319923.86        18832           80            0 
+   88500    396.44351   -62412.087   -386.10333    319936.42        18832           80            0 
+   89000    398.12816   -62416.094      35.7045    319752.43        18832           80            0 
+   89500    401.01194   -62414.306    171.05371    319741.22        18832           80            0 
+   90000    402.94959    -62418.49    439.97994    319616.65        18832           80            0 
+   90500    398.76625   -62418.949   -246.31109    319874.56        18832           80            0 
+   91000    394.89946   -62395.512   -771.91019       320176        18832           80            0 
+   91500    399.43585   -62405.835     243.1643    319723.03        18832           80            0 
+   92000    399.98432   -62406.748    381.68532    319690.06        18832           80            0 
+   92500    396.50915   -62408.738   -158.00243     319874.4        18832           80            0 
+   93000    397.88758   -62404.664   -232.10505    319949.43        18832           80            0 
+   93500    402.24176   -62408.205    -52.08027    319858.94        18832           80            0 
+   94000    399.72225   -62418.485    670.00534    319528.15        18832           80            0 
+   94500    397.59785   -62416.865    20.857178    319778.05        18832           80            0 
+   95000    401.95966   -62421.185   -284.49352    319855.14        18832           80            0 
+   95500    398.76111   -62407.788   -359.15782    319963.73        18832           80            0 
+   96000    397.70145    -62413.45    107.74413    319733.38        18832           80            0 
+   96500    398.39245    -62416.96     263.9246    319668.56        18832           80            0 
+   97000    397.10292   -62414.223   -103.27281    319819.34        18832           80            0 
+   97500    396.94823   -62407.985    -253.0379    319930.34        18832           80            0 
+   98000    400.68938   -62409.083    -276.1491    319940.03        18832           80            0 
+   98500    399.88598   -62414.312   -805.86308    320136.77        18832           80            0 
+   99000    399.50768   -62424.305   -103.53559    319823.47        18832           80            0 
+   99500    398.58468   -62414.568    454.31912    319610.68        18832           80            0 
+  100000    397.72019   -62406.353   -10.470248    319822.94        18832           80            0 
+Loop time of 1911.55 on 64 procs for 100000 steps with 18912 atoms
+
+Performance: 4.520 ns/day, 5.310 hours/ns, 52.314 timesteps/s
+99.2% CPU use with 64 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 1759.4     | 1787.7     | 1806.5     |  28.3 | 93.52
+Neigh   | 2.6285     | 2.6901     | 2.7545     |   1.3 |  0.14
+Comm    | 54.245     | 74.513     | 105.56     | 162.0 |  3.90
+Output  | 0.32385    | 0.32516    | 0.39948    |   1.6 |  0.02
+Modify  | 37.761     | 43.349     | 53.346     |  53.3 |  2.27
+Other   |            | 2.964      |            |       |  0.16
+
+Nlocal:        295.500 ave         308 max         281 min
+Histogram: 2 3 6 6 10 12 7 10 6 2
+Nghost:        1500.98 ave        1521 max        1477 min
+Histogram: 1 0 7 10 11 10 6 11 4 4
+Neighs:        11927.3 ave       12444 max       11346 min
+Histogram: 2 2 8 8 7 11 11 8 3 4
+FullNghs:      23854.6 ave       24836 max       22638 min
+Histogram: 2 2 4 10 8 8 11 10 6 3
+
+Total # of neighbors = 1526692
+Ave neighs/atom = 80.726100
+Neighbor list builds = 1067
+Dangerous builds = 0
+Total wall time: 0:31:51
