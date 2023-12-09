@@ -46,7 +46,7 @@ GBEs = [[0.6197205375960229],
 #        [0.596991691302909, 0.5971314736532313, 0.5970633288686641,
 #            0.5987878096770671, 0.5966887621256958]]
 
-means = []; devs = []
+means = [] #; devs = []
 for gbes in GBEs:
     means.append(mean(gbes))
     #devs.append(stdev(gbes))
@@ -59,13 +59,10 @@ for t in tilts:
     mang.append(360 * np.arctan(p/q) / np.pi)
 
 means = [x for _, x in sorted(zip(mang, means))]
-devs = [x for _, x in sorted(zip(mang, devs))]
+#devs = [x for _, x in sorted(zip(mang, devs))]
 mang = sorted(mang)
 
 plt.figure(figsize=(5,4))
-#plt.errorbar(mang, means, devs, color=plt.cm.jet(0.2), fmt='o',
-#        elinewidth=1, capsize=5, capthick=1, label='This Work')
-plt.plot(mang, means, color=plt.cm.jet(0.2), marker='o', label='This Work')
 
 csl = [r'$\Sigma$41(190)', r'$\Sigma$13(150)', r'$\Sigma$5(130)',
         r'$\Sigma$5(120)', r'$\Sigma$17(350)', r'$\Sigma$25(340)']
@@ -74,7 +71,7 @@ for i, txt in enumerate(csl):
 
 mang2 = [0, *mang, 90]
 gbe2 = [0, *means, 0]
-plt.plot(mang2, gbe2, color=plt.cm.jet(0.2))
+plt.plot(mang2, gbe2, color=plt.cm.jet(0.2), marker='o', label='This Work')
 
 plt.plot([x[0] for x in lit_data], [x[1]/1e3 for x in lit_data],
          marker='v', color=plt.cm.jet(0.8), label='Tschopp et al.')
